@@ -38,10 +38,7 @@ function App() {
     .insert({ title: text, status: columnName })
     .select();
 
-    if (error) {
-      console.error(error);
-      return;
-    }
+    if (error) {console.error(error); return;}
 
     console.log(data);
 
@@ -52,7 +49,14 @@ function App() {
     }));
   }
 
-  function editTask(columnName, id, text) {
+  async function editTask(columnName, id, text) {
+    const { error } = await supabase
+    .from('tasks')
+    .update({ title: text })
+    .eq('id', id);
+
+    if (error) {console.error(error); return;}
+
     setBoard(board => ({
       ...board,
       [columnName]: {...board[columnName], tasks: board[columnName].tasks.map(task => (task.id === id ? {...task, text: text} : task))}
@@ -64,6 +68,8 @@ function App() {
     .from('tasks')
     .delete()
     .eq('id', id);
+
+    if (error) {console.error(error); return;}
     
     setBoard(board => ({
       ...board,
@@ -72,8 +78,15 @@ function App() {
   }
 
 
-  function moveTask(curColumn, toColumn, id) {
+  async function moveTask(curColumn, toColumn, id) {
     if (curColumn === toColumn) return; //check to make sure they aren't moving to the same one
+
+    const { error } = await supabase
+    .from('tasks')
+    .update({ status: toColumn })
+    .eq('id', id);
+
+    if (error) {console.error(error); return;}
 
     setBoard(board => {
       const task = board[curColumn].tasks.find(t => t.id === id);

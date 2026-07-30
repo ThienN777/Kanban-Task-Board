@@ -28,8 +28,8 @@ function Task({ columnID, task, deleteTask, editTask, moveTask, draggedTask, set
     
     const columnNames = {
         todo: "To Do",
-        inprogress: "In Progress",
-        inreview: "In Review",
+        in_progress: "In Progress",
+        in_review: "In Review",
         done: "Done",
     };
     const otherColumns = Object.entries(columnNames).filter(([id]) => id !== columnID);
