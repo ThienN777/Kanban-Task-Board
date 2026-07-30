@@ -1,17 +1,13 @@
 import Board from './Board.jsx'
 import Header from './Header.jsx'
 import { useState } from 'react'
+import { useEffect } from 'react'
 import { supabase } from './supabaseClient'
 
 
 //start
 /* To Do List
 Add Tasks
-☐ Create Supabase project
-
-☐ Connect React to Supabase
-
-☐ Drag and drop
 
 ☐ Polish UI
 
@@ -22,7 +18,6 @@ Add Tasks
 
 function App() {
 
-
   const [board, setBoard] = useState({
     todo: {name: "To Do", tasks: []},
     in_progress: {name: "In Progress", tasks: []},
@@ -32,6 +27,37 @@ function App() {
 
   const [draggedTask, setDraggedTask] = useState(null);
 
+  //inital rendering
+  useEffect(() => {
+
+    async function fetchData() {
+      const { data, error } = await supabase
+      .from('tasks')
+      .select('*');
+
+    if (error) {console.error(error); return;}
+
+    console.log(data); //test
+
+    //create a new board, translate data from database onto it, then set it to the useState board
+    const newBoard = {
+      todo: {name: "To Do", tasks: []},
+      in_progress: {name: "In Progress", tasks: []},
+      in_review: {name: "In Review", tasks: []},
+      done: {name: "Done", tasks: []}
+    };
+
+    data.forEach(row => {
+      const task = { id: row.id, text: row.title};
+      newBoard[row.status].tasks.push(task);
+    })
+
+    setBoard(newBoard);
+    }
+
+    fetchData();
+  },[]);
+
   async function addTask(columnName, text) {
     const { data, error } = await supabase
     .from('tasks')
@@ -40,7 +66,7 @@ function App() {
 
     if (error) {console.error(error); return;}
 
-    console.log(data);
+    //console.log(data); //test
 
     const newTask = { id: data[0].id, text: data[0].title };
     setBoard(board => ({
